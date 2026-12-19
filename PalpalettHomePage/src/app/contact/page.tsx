@@ -8,11 +8,9 @@ export const metadata: Metadata = {
     "Palpalletteへのお問い合わせ先。雑誌・書籍・コミックスの装丁、ポスターやチラシ、ロゴのご相談を承ります。",
 };
 
-// TODO: 公開用メールアドレスが未確定。確定次第 EMAIL を差し替え、
-//       下の「メールでのお問い合わせ」ブロックのコメントアウトを解除する。
-const EMAIL: string | null = null;
-
-const TEL_FAX = "03-4296-4965";
+const EMAIL = "palpallette@palpallette.com";
+// FAX は使っていない（2026-12 お客様より）。同じ番号を電話としてだけ載せる。
+const TEL = "03-4296-4965";
 const POSTAL_CODE = "〒178-0063";
 const ADDRESS = "東京都練馬区東大泉7-32-6";
 const ACCESS = "西武池袋線 大泉学園駅から徒歩11分";
@@ -60,29 +58,25 @@ export default function ContactPage() {
               連絡先
             </h2>
 
-            <p className="text-ink">お電話・FAX</p>
+            <p className="text-ink">お電話</p>
             <p className="mt-1">
               <a
-                href={`tel:${TEL_FAX.replace(/-/g, "")}`}
+                href={`tel:${TEL.replace(/-/g, "")}`}
                 className="text-brand-ink hover:underline"
               >
-                {TEL_FAX}
+                {TEL}
               </a>
             </p>
 
-            {EMAIL && (
-              <>
-                <p className="mt-8 text-ink">メール</p>
-                <p className="mt-1">
-                  <a
-                    href={`mailto:${EMAIL}`}
-                    className="break-all text-brand-ink hover:underline"
-                  >
-                    {EMAIL}
-                  </a>
-                </p>
-              </>
-            )}
+            <p className="mt-8 text-ink">メール</p>
+            <p className="mt-1">
+              <a
+                href={`mailto:${EMAIL}`}
+                className="break-all text-brand-ink hover:underline"
+              >
+                {EMAIL}
+              </a>
+            </p>
 
             <p className="mt-8 text-ink">所在地</p>
             <address className="mt-1 not-italic">

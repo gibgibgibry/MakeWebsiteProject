@@ -1,4 +1,85 @@
-# PROGRESS（最新タスク）: 独自ドメイン palpallette.com の公開対応（2026-11-15〜）
+# PROGRESS（最新タスク）: お客様CR — 背景色の変更と、お問い合わせのFAX→メール（2026-12-19〜）
+
+要望（2026-12-19）:
+1. 背景のベース色を添付画像の色に差し替える。**先にHTMLで見本を作る**（本実装は見本を確認してから）
+2. お問い合わせ: FAXは使っていないので、代わりにメール `palpallette@palpallette.com` を載せる
+
+計測（2026-12-19）: 添付画像の色は **#FF71BC**（278×276 のほぼ単色）。#FF71BC 上のコントラスト比:
+ink 7.17 ✓ / ink-soft 2.76 ✗ / brand-ink 2.24 ✗ / 白文字 2.52 ✗ / brand-fill（帯）1.82 / line-strong 1.60。
+→ 背景に直接載る文字（フィードの日付・抜粋、サイドバーのリンク、カードの補足、各ページの説明文、
+「すべて見る」リンク）が AA を満たさなくなる。見本では A（そのまま）/ B（白パネル）/ C（同色の淡色）を比較する。
+
+- [x] 1. 添付色の計測と、背景に直接載る要素のコントラスト確認（上の計測）
+- [x] 2. 見本 `design-poc/background-color.html` を作成（A/B/C を切り替え。サイトのトークン・レイアウトを再現）
+       素のCSS＋インラインJSのみ（外部スクリプトなし、Googleフォントのみ）。現在 / A / B / C の4切り替え、
+       A案では読みにくくなる文字に点線の印。C案は添付色を白と20%で混色した #FFE3F2
+       （25%=#FFDCEE だと brand-ink が 4.48 で AA 未満になるため20%）。
+       変更ファイル: `design-poc/background-color.html`（新規）
+- [x] 3. 見本をブラウザで表示確認（PC幅・スマホ幅）
+       `.claude/launch.json` に静的サーバー `design-poc`（python http.server、127.0.0.1:8765、
+       `PalpalettHomePage` を配信）を追加して確認 → 確認後すぐ停止（`.env.local` も配信範囲に入るため常駐させない）。
+       A は点線の箇所（日付・抜粋・サイドバー）が背景に溶ける。B・C は問題なし。
+       説明パネルが画面の1/3を占めたため、固定はボタン行のみに変更。B のパネル余白をスマホ 16px / PC 32px に。
+       変更ファイル: `design-poc/background-color.html`、`.claude/launch.json`（新規）
+- [ ] 4. お問い合わせのFAX表記をやめてメールを追加:
+       `contact/page.tsx`（EMAIL 設定・「お電話・FAX」→「お電話」）、`company/page.tsx`（「Tel / Fax」→「Tel」）、
+       `layout.tsx` の構造化データ（faxNumber 削除・email 追加）、README の未対応事項、e2e
+       → 完了。contact: `EMAIL` を定数化（null と TODO を削除、メール欄を常に表示）、`TEL_FAX`→`TEL`、
+       見出し「お電話・FAX」→「お電話」。company: 「Tel / Fax」→「Tel」。e2e: mailto リンクと「FAX が無い」ことを確認。
+       `CLAUDE.md` の2行（EMAIL 未定・Tel Fax）は古くなったが、ユーザーの指示ファイルなので修正案の提示に留める。
+       変更ファイル: `src/app/contact/page.tsx`、`src/app/company/page.tsx`、`src/app/layout.tsx`、
+       `e2e/navigation.spec.ts`、`README.md`
+- [x] 5. lint・型チェック・e2e
+       lint・`next typegen && tsc` 通過、`npm run build` 成功。ビルド結果の HTML で contact に mailto・
+       構造化データに email があり、contact / company とも「FAX」の文字が0件であることを確認。
+       e2e はローカル未実施（プロジェクト内に Playwright 1.64.1 のブラウザが無く、ダウンロードは要承認）→ push 後の CI で確認
+- [x] 6. 見本と変更内容をユーザーに提示し、背景色の案を決めてもらう
+       → 2026-12-19 ユーザーが要望を訂正:「**ホームのメインの帯（かわいいを、ていねいにデザインする。）を
+       #FF71BC に**し、**背景はその色を淡くしたもの**に」。A/B/C 案は不要になった
+- [x] 6b. 見本を作り直す: メインの帯 = #FF71BC（白文字は 2.52 で不可 → 文字は ink 7.17）、
+       背景 = 淡色15% #FFEAF5 / 20% #FFE3F2 を切り替え、各ページの帯・CTA 帯も同色にするかの切り替え。表示確認（PC・スマホ）。
+       ロゴの犬（#FF80FF 前後）が #FF71BC の帯に溶けないかを目視で確認する
+       → 完了。PC・スマホとも崩れなし。犬は帯より紫寄りのピンクで輪郭は判別できる（今の濃い帯よりは目立たない）。
+       帯と淡色背景の境目は 2.10〜2.20 で、帯ははっきり区別できる。確認後サーバー停止。
+       変更ファイル: `design-poc/background-color.html`（作り直し）
+- [x] 7. 背景の淡色（15% / 20%）と、ほかの帯も変えるかをユーザーに決めてもらう
+       → 2026-12-20 ユーザー決定:「**20%**で」「この配色の変更は**全ページに適用**」
+       （＝背景 #FFE3F2、帯はすべて #FF71BC ＋黒文字）
+- [x] 7a. `globals.css`: `--color-paper-tint` を #ffe3f2 に、帯用トークン `--color-brand-pop: #ff71bc` を追加、
+       測定値コメントを白 / #ffe3f2 / brand-wash で全面更新、帯の中のフォーカスリングを ink に
+       （`.bg-brand-fill :focus-visible` → `.bg-brand-pop :focus-visible`。brand-fill の帯は無くなる）
+- [x] 7b. 帯4か所を `bg-brand-pop` ＋ `text-ink` に: ホームのヒーロー（`page.tsx`）、`PageBand`、`CtaBand`、
+       会社情報のカード見出し（`company/page.tsx`）。ラベル（bg-brand-ink 白文字 5.63）とボタンは据え置き。
+       検索ボタン・実績の絞り込みボタン・見出しの下線は「帯」ではないので brand-fill のまま
+       （grep で `bg-brand-fill` は Sidebar の検索ボタンと WorksGrid の選択中ボタンだけになったことを確認）
+- [x] 7c. SNS 共有画像（`opengraph-image.tsx`）の背景 #ffecff → #ffe3f2（ページ背景に合わせる）
+       変更ファイル（7a〜7c）: `src/app/globals.css`、`src/app/page.tsx`、`src/components/PageBand.tsx`、
+       `src/components/CtaBand.tsx`、`src/app/company/page.tsx`、`src/app/opengraph-image.tsx`
+- [x] 7d. lint・型・build、dev/production で表示確認（ホーム・会社情報・実績・お問い合わせ、PC・スマホ）
+       lint・`next typegen && tsc` 通過、`npm run build` 成功。`.claude/launch.json` に `site`（build 済みの
+       `next start`、127.0.0.1:3000）を追加して確認 → 確認後停止。computed style で body #ffe3f2、
+       ヒーロー・CTA 帯 #ff71bc に文字 ink、検索ボタンは brand-fill のままを確認。会社情報・お問い合わせ・事業内容の帯、
+       スマホ幅のホームも目視で崩れなし。CSS に `.bg-brand-pop :focus-visible { outline-color: ink }` が入り、
+       旧 `.bg-brand-fill` のルールが消えたことも確認。e2e はローカル未実施（ブラウザ未導入）→ push 後の CI で確認
+       `CLAUDE.md` の配色説明（帯＝brand-fill、背景 #ffecff の比率）も古くなったが、ユーザーの指示ファイルなので修正案の提示に留める
+- [x] 8. 変更内容を提示し、コミットの承認を得てからコミット（push はユーザー）
+       2026-12-20 ユーザー承認:「コミットOK」「`CLAUDE.md` も修正」「`launch.json` は手元だけで使用」。
+       `CLAUDE.md` の配色説明（brand-pop の追加、帯の文字は ink、brand-fill はボタン・下線のみ、paper-tint #ffe3f2 の比率）と
+       連絡先（FAX なし・メールあり）を更新してコミットに含めた。`.claude/launch.json` はコミットしない（未追跡のまま）
+- [ ] 9. push はユーザーが実行。push 後の CI（e2e を含む）と Vercel 本番の表示を確認
+
+## 次の具体的なアクション
+
+ステップ9: ユーザーが `git push origin main`。CI の結果（`gh run list --commit <sha>`、PowerShell）と、
+本番 https://www.palpallette.com の帯・背景・お問い合わせのメール表示を確認する。
+（参考）ステップ7aで記録した実測値:
+実測（白 / #ffe3f2 / #ffeafd）: brand 2.15/1.79/1.88、brand-ui 3.84/3.20/3.37、brand-fill 4.59/3.83/4.03、
+brand-ink 5.63/4.70/4.94、brand-pop 2.52/2.10/2.21、ink 18.06/15.07/15.86、ink-soft 6.96/5.80/6.11、
+line 1.26/1.05/1.10、line-strong 4.03/3.36/3.54。brand-pop 上: ink 7.17、白 2.52、brand-ink 2.24、brand-ui 1.52。
+
+---
+
+# PROGRESS: 独自ドメイン palpallette.com の公開対応（2026-11-15〜）
 
 ドメイン: `palpallette.com`、正式URLは **`https://www.palpallette.com`**（本番の robots.txt / sitemap から判明。
 Vercel の `NEXT_PUBLIC_SITE_URL` は設定・再デプロイ済み）。DNS は GoDaddy（`ns23` / `ns24.domaincontrol.com`）。
@@ -19,8 +100,12 @@ Vercel の `NEXT_PUBLIC_SITE_URL` は設定・再デプロイ済み）。DNS は
        `palpallette.com` → `www.palpallette.com` へのリダイレクト、両方 Valid Configuration を確認
        → 2026-11-15 ユーザー「DNS の設定が間違っているようなので後日修正する」
        → 2026-11-17 ユーザー「修正した」。結果はステップ2で確認
-- [ ] 2. 再確認（読み取りのみ）: www の HTTPS と証明書（発行者・SAN・期限）、`http` → `https`、
+- [x] 2. 再確認（読み取りのみ）: www の HTTPS と証明書（発行者・SAN・期限）、`http` → `https`、
        ルート → `www` の 308、主要ページ・sitemap・robots・opengraph-image の 200
+       **2026-11-17 12:00 UTC 完了**: 証明書は Let's Encrypt。ルートは 10:49 発行・www は 12:00 頃に有効化
+       （いずれも期限 2027-02-15、Vercel が自動更新）。`https://www` 200、`http://www` → 308 → https、
+       `https://palpallette.com/*` → 308 → `https://www.palpallette.com/*`（パス維持）、HSTS あり（max-age=63072000）。
+       主要ページ・works 詳細・sitemap・robots・opengraph-image・icon・apple-icon は 200、存在しない作品は 404
        2026-11-17 途中経過:
        - DNS OK: ルート A `216.198.79.1`（権威・8.8.8.8・1.1.1.1 で一致）、www CNAME 変化なし、MX/TXT 健在
        - 転送 OK: `http://palpallette.com` → 308 → `https://www.palpallette.com/`
@@ -49,9 +134,10 @@ Vercel の `NEXT_PUBLIC_SITE_URL` は設定・再デプロイ済み）。DNS は
 
 ## 次の具体的なアクション
 
-ステップ2: バックグラウンドの証明書確認（wait-cert.mjs）の結果を見て、HTTPS・`http`→`https`・ルート→`www`・
-主要ページを再確認する。40分で発行されなければ、Vercel の Domains 画面で「Refresh」をユーザーに依頼。
-push 後は CI（e2e を含む）の結果を確認する。
+このタスクは完了（2026-11-17）。ユーザーが `395c47c` を push → Vercel 本番デプロイ成功（新しい本番ビルドの判定も通過）、
+CI（run 44078735822: lint / typecheck / e2e）成功。
+このファイルの完了記録（ステップ2・次のアクション）は未コミット。次のコミットに含める。
+公開前の残り（README の「未対応事項」）: 公開用メールアドレス、旧サイトからの作品移行、旧サイトからの 301 リダイレクト。
 
 ---
 

@@ -43,6 +43,9 @@ yarn-error.log*
 # playwright mcp tool cache
 /.playwright-mcp/
 
+# お客様向けの資料（PowerPoint など）。手元でだけ管理する
+/docs/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -33,7 +33,8 @@ export default function OpengraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#ffecff",
+          // ページ背景（globals.css の paper-tint）と同じ色
+          background: "#ffe3f2",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse は next/image を描画できない */}

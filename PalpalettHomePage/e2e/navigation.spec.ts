@@ -73,9 +73,15 @@ test.describe("contact page", () => {
   test("shows contact details instead of a form", async ({ page }) => {
     await page.goto("/contact");
 
-    // 電話番号と所在地が公開されていること
+    // 電話番号・メールアドレス・所在地が公開されていること
     await expect(page.getByRole("link", { name: "03-4296-4965" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "palpallette@palpallette.com" }),
+    ).toHaveAttribute("href", "mailto:palpallette@palpallette.com");
     await expect(page.getByText("東京都練馬区東大泉7-32-6")).toBeVisible();
+
+    // FAX は使っていないので載せない（2026-12 お客様より）
+    await expect(page.getByText(/FAX/i)).toHaveCount(0);
 
     // 問い合わせフォームは撤去済み。
     // サイドバーのサイト内検索（role="search" の GET フォーム）だけは全ページにある。

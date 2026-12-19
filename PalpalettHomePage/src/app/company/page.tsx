@@ -14,7 +14,7 @@ const COMPANY_INFO: { label: string; value: string }[] = [
   { label: "代表者", value: "白井秀子" },
   { label: "所在地", value: "〒178-0063 東京都練馬区東大泉7-32-6" },
   { label: "アクセス", value: "西武池袋線 大泉学園駅から徒歩11分" },
-  { label: "Tel / Fax", value: "03-4296-4965" },
+  { label: "Tel", value: "03-4296-4965" },
   {
     label: "事業内容",
     value:
@@ -38,8 +38,8 @@ function BandCard({
       aria-labelledby={id}
       className="mt-10 overflow-hidden rounded-card border border-line bg-paper"
     >
-      <div className="bg-brand-fill px-6 py-3">
-        <h2 id={id} className="font-display text-lg text-paper">
+      <div className="bg-brand-pop px-6 py-3">
+        <h2 id={id} className="font-display text-lg text-ink">
           {title}
         </h2>
       </div>

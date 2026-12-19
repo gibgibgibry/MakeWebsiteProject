@@ -66,7 +66,7 @@ const ORGANIZATION_JSON_LD = {
   foundingDate: "1998",
   description: DESCRIPTION,
   telephone: "+81-3-4296-4965",
-  faxNumber: "+81-3-4296-4965",
+  email: "palpallette@palpallette.com",
   address: {
     "@type": "PostalAddress",
     postalCode: "178-0063",

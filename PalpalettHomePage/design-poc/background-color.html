@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ja" data-bg="20" data-bands="hero">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>帯と背景色の見本（POC）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  お客様CR（2026-12-19）の見本:
+  ・ホームのメインの帯（かわいいを、ていねいにデザインする。）を #FF71BC にする
+  ・ページの背景は #FF71BC を淡くした色にする
+  src/ の現行デザイン（globals.css のトークン、Header / PageBand / SidebarLayout / Sidebar /
+  WorkFeedItem / WorkCard / CtaBand / Footer）を素のCSSで再現し、色だけを切り替えて比べる。
+  外部のスクリプトは使っていない。
+-->
+<style>
+  :root {
+    --paper: #ffffff;
+    --paper-soft: #fdf5fb;
+    --ink: #1c1418;
+    --ink-soft: #625660;
+    --line: #ece3e9;
+    --line-strong: #8a7a86;
+    --brand-ui: #e0439f;
+    --brand-fill: #cb3b92;
+    --brand-ink: #c2187f;
+    --brand-wash: #ffeafd;
+    --brand-pop: #ff71bc;   /* お客様指定の帯の色 */
+    --radius-card: 1.25rem;
+    --font-sans: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+    --font-display: 'Zen Maru Gothic', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+
+    /* 変更後の既定値。#FF71BC の上では白い文字が 2.52:1 で読めないため、帯の文字は黒（7.17:1）にする */
+    --page-bg: #ffe3f2;
+    --hero-bg: var(--brand-pop);
+    --hero-fg: var(--ink);
+    --band-bg: var(--brand-fill);
+    --band-fg: var(--paper);
+  }
+  html[data-bg="15"] { --page-bg: #ffeaf5; }
+  html[data-bg="20"] { --page-bg: #ffe3f2; }
+  html[data-bands="all"] { --band-bg: var(--brand-pop); --band-fg: var(--ink); }
+  /* 変更前（今のサイト） */
+  html[data-bg="before"] {
+    --page-bg: #ffecff;
+    --hero-bg: var(--brand-fill);
+    --hero-fg: var(--paper);
+    --band-bg: var(--brand-fill);
+    --band-fg: var(--paper);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--brand-ui); outline-offset: 2px; border-radius: 2px; }
+  /* 帯の上のフォーカスリングは文字と同じ色にする（白地の帯なら白、#FF71BC の帯なら黒） */
+  .hero :focus-visible { outline-color: var(--hero-fg); }
+  .band :focus-visible { outline-color: var(--band-fg); }
+  .container { max-width: 72rem; margin: 0 auto; padding: 0 24px; }
+  @media (min-width: 768px) { .container { padding: 0 40px; } }
+  .display { font-family: var(--font-display); }
+
+  /* ---- 見本の操作パネル（サイトの一部ではない） ---- */
+  .switcher { position: sticky; top: 0; z-index: 60; background: #1c1418; color: #fff; padding: 12px 0; font-size: 14px; }
+  .switcher .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .switcher .row + .row { margin-top: 8px; }
+  .switcher .label { margin-right: 8px; font-weight: 700; min-width: 3em; }
+  .switcher button { font: inherit; cursor: pointer; border: 1px solid #8a7a86; background: transparent; color: #fff; padding: 6px 14px; border-radius: 999px; }
+  .switcher button[aria-pressed="true"] { background: #fff; color: #1c1418; border-color: #fff; font-weight: 700; }
+  .switcher .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(255,255,255,.6); }
+  .switcher label { display: inline-flex; gap: 6px; align-items: center; }
+  .notes-bar { background: #1c1418; color: #fff; font-size: 14px; padding: 0 0 14px; border-top: 1px solid #3a2f37; }
+  .notes { padding-top: 10px; display: grid; gap: 6px; }
+  .notes p { margin: 0; line-height: 1.7; }
+  .notes table { border-collapse: collapse; font-size: 13px; }
+  .notes td { padding: 2px 14px 2px 0; }
+  .ok { color: #8ee6a8; font-weight: 700; }
+  .ng { color: #ffb3c8; font-weight: 700; }
+
+  /* ---- Header ---- */
+  header.site { position: sticky; top: 0; z-index: 50; background: var(--paper); border-bottom: 1px solid var(--line); }
+  header.site .container { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; }
+  header.site img { height: 48px; width: auto; display: block; }
+  @media (min-width: 768px) { header.site img { height: 56px; } }
+  header.site nav { display: none; gap: 32px; }
+  @media (min-width: 768px) { header.site nav { display: flex; } }
+  header.site nav a { font-size: 14px; letter-spacing: .03em; color: var(--ink-soft); }
+  header.site nav a[aria-current="page"] { color: var(--brand-ink); }
+  .burger { width: 40px; height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; border: 0; background: none; }
+  .burger span { width: 24px; height: 1px; background: var(--ink); }
+  @media (min-width: 768px) { .burger { display: none; } }
+
+  /* ---- ホームのメインの帯 ---- */
+  .hero { background: var(--hero-bg); color: var(--hero-fg); }
+  .hero .container { display: grid; gap: 32px; padding-top: 48px; padding-bottom: 48px; }
+  @media (min-width: 768px) { .hero .container { grid-template-columns: 1fr 24rem; align-items: center; padding-top: 64px; padding-bottom: 64px; } }
+  .hero h1 { margin: 16px 0 0; font-size: 24px; line-height: 1.4; font-weight: 500; }
+  @media (min-width: 768px) { .hero h1 { font-size: 36px; } }
+  .hero h1 span { display: inline-block; }
+  .hero p { margin: 16px 0 0; max-width: 36rem; font-size: 14px; line-height: 2; }
+  .hero img { justify-self: center; max-width: 24rem; width: 100%; filter: drop-shadow(0 12px 28px rgba(0,0,0,.3)); }
+  .pill { display: inline-block; border-radius: 999px; background: var(--brand-ink); color: var(--paper); font-size: 12px; letter-spacing: .25em; padding: 6px 16px; }
+
+  /* ---- 各ページの帯 / お問い合わせ帯 / カード見出しの帯 ---- */
+  .band { background: var(--band-bg); color: var(--band-fg); }
+  .pageband .container { padding-top: 24px; padding-bottom: 24px; }
+  .pageband h1 { margin: 12px 0 0; font-size: 30px; font-weight: 500; }
+  @media (min-width: 768px) { .pageband h1 { font-size: 48px; } }
+
+  /* ---- SidebarLayout ---- */
+  .layout { padding-top: 48px; padding-bottom: 48px; }
+  @media (min-width: 768px) { .layout { padding-top: 64px; padding-bottom: 64px; } }
+  .cols { display: flex; flex-direction: column; gap: 48px; }
+  @media (min-width: 768px) { .cols { flex-direction: row; align-items: flex-start; } }
+  .main { flex: 1; min-width: 0; }
+  aside.sidebar { width: 100%; flex-shrink: 0; }
+  @media (min-width: 768px) { aside.sidebar { width: 18rem; } }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid var(--brand-fill); padding-bottom: 8px; }
+  .section-head h2 { margin: 0; font-size: 18px; font-weight: 500; }
+  .link { font-size: 14px; color: var(--brand-ink); }
+  .lead { margin: 0; font-size: 14px; line-height: 2; color: var(--ink-soft); }
+
+  /* ---- WorkFeedItem ---- */
+  .feed { list-style: none; margin: 32px 0 0; padding: 0; }
+  .feed li { display: flex; gap: 20px; padding: 24px 0; border-top: 1px solid var(--line); }
+  .feed li:first-child { border-top: 0; }
+  .thumb { width: 96px; aspect-ratio: 3 / 4; flex-shrink: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); display: grid; place-items: center; overflow: hidden; }
+  @media (min-width: 640px) { .thumb { width: 128px; } }
+  .thumb i { display: block; width: 72%; height: 80%; border-radius: 4px; }
+  .chip { display: inline-block; border-radius: 999px; background: var(--paper); color: var(--brand-ink); font-size: 12px; padding: 2px 12px; }
+  .feed h3 { margin: 8px 0 0; font-size: 16px; font-weight: 500; line-height: 1.4; }
+  .meta { margin: 4px 0 0; font-size: 12px; color: var(--ink-soft); }
+  .excerpt { margin: 8px 0 0; font-size: 14px; line-height: 1.7; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---- Sidebar ---- */
+  .side-section + .side-section { margin-top: 40px; }
+  .side-section h2 { margin: 0; border-bottom: 2px solid var(--brand-fill); padding-bottom: 8px; font-family: var(--font-display); font-size: 14px; font-weight: 500; letter-spacing: .03em; }
+  .side-section ul { list-style: none; margin: 16px 0 0; padding: 0; font-size: 14px; }
+  .side-section li + li { margin-top: 12px; }
+  .side-section li a { color: var(--ink-soft); }
+  .search { display: flex; margin-top: 16px; }
+  .search input { width: 100%; min-width: 0; border: 1px solid var(--line-strong); border-right: 0; border-radius: 999px 0 0 999px; background: var(--paper); padding: 8px 16px; font: inherit; font-size: 14px; color: var(--ink); }
+  .search input::placeholder { color: var(--ink-soft); }
+  .search button { flex-shrink: 0; border: 0; border-radius: 0 999px 999px 0; background: var(--brand-fill); color: var(--paper); padding: 0 16px; font: inherit; font-size: 14px; }
+
+  /* ---- CtaBand ---- */
+  .cta { margin-top: 64px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 24px; border-radius: var(--radius-card); padding: 40px 24px; }
+  @media (min-width: 768px) { .cta { flex-direction: row; align-items: center; padding: 40px; } }
+  .cta h2 { margin: 0; max-width: 28rem; font-size: 20px; font-weight: 500; line-height: 1.6; }
+  @media (min-width: 768px) { .cta h2 { font-size: 24px; } }
+  .btn-white { flex-shrink: 0; border-radius: 999px; background: var(--paper); color: var(--brand-ink); padding: 12px 28px; font-size: 14px; letter-spacing: .03em; }
+
+  /* ---- 会社情報のカード（BandCard） ---- */
+  .bandcard { margin-top: 40px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); }
+  .bandcard .head { padding: 12px 24px; }
+  .bandcard .head h2 { margin: 0; font-size: 18px; font-weight: 500; }
+  .bandcard dl { margin: 0; padding: 0 24px; }
+  .bandcard .r { display: grid; gap: 8px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .bandcard .r:last-child { border-bottom: 0; }
+  @media (min-width: 640px) { .bandcard .r { grid-template-columns: 10rem 1fr; gap: 24px; } }
+  .bandcard dt { font-size: 14px; color: var(--ink-soft); }
+  .bandcard dd { margin: 0; font-size: 16px; line-height: 1.6; }
+
+  /* ---- 実績一覧（WorksGrid / WorkCard） ---- */
+  .filters { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters span { border-radius: 999px; border: 1px solid var(--line-strong); padding: 6px 16px; font-size: 14px; color: var(--ink-soft); }
+  .filters span.on { border-color: var(--brand-fill); background: var(--brand-fill); color: var(--paper); }
+  .grid { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 24px; }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .card-img { aspect-ratio: 3 / 4; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); display: grid; place-items: center; }
+  .card-img i { display: block; width: 70%; height: 78%; border-radius: 6px; }
+  .grid h3 { margin: 8px 0 0; font-family: var(--font-display); font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .grid .chip { margin-top: 12px; }
+
+  /* ---- 区切り（見本の説明見出し。サイトの一部ではない） ---- */
+  .demo-divider { background: #1c1418; color: #fff; font-size: 13px; padding: 10px 0; letter-spacing: .05em; }
+
+  /* ---- Footer ---- */
+  footer.site { background: var(--paper); border-top: 1px solid var(--line); }
+  footer.site .container { display: flex; flex-direction: column; gap: 32px; padding-top: 48px; padding-bottom: 48px; }
+  @media (min-width: 768px) { footer.site .container { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+  footer.site img { height: 32px; width: auto; display: block; }
+  footer.site p { margin: 12px 0 0; max-width: 24rem; font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
+  footer.site nav { display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 14px; color: var(--ink-soft); }
+
+  /* 作品画像の代わりのダミー（実在の表紙は使わない） */
+  .c1 { background: linear-gradient(160deg, #ffd1e8, #f49ac1); }
+  .c2 { background: linear-gradient(160deg, #d9e8ff, #9bb8f0); }
+  .c3 { background: linear-gradient(160deg, #fff0c7, #f5c96b); }
+  .c4 { background: linear-gradient(160deg, #dff5e3, #93d3a2); }
+  .c5 { background: linear-gradient(160deg, #eadcff, #b79be8); }
+  .c6 { background: linear-gradient(160deg, #ffe0d2, #f2a283); }
+</style>
+</head>
+<body>
+
+<!-- 見本の操作パネル -->
+<div class="switcher" role="region" aria-label="色の切り替え">
+  <div class="container">
+    <div class="row">
+      <span class="label">背景</span>
+      <button type="button" data-bg="before"><span class="swatch" style="background:#ffecff"></span>変更前（今のサイト）</button>
+      <button type="button" data-bg="15"><span class="swatch" style="background:#ffeaf5"></span>淡色15% #FFEAF5</button>
+      <button type="button" data-bg="20"><span class="swatch" style="background:#ffe3f2"></span>淡色20% #FFE3F2</button>
+    </div>
+    <div class="row">
+      <span class="label">帯</span>
+      <label><input type="checkbox" id="bands-all"> 各ページの帯とお問い合わせ帯も #FF71BC にする（初期状態はホームのメインの帯だけ）</label>
+    </div>
+  </div>
+</div>
+<div class="notes-bar">
+  <div class="container">
+    <div class="notes" id="notes" aria-live="polite"></div>
+  </div>
+</div>
+
+<header class="site">
+  <div class="container">
+    <a href="#"><img src="../public/palpallette_logo.png" alt="Palpallette"></a>
+    <nav aria-label="メインメニュー">
+      <a href="#" aria-current="page">ホーム</a>
+      <a href="#">実績</a>
+      <a href="#">事業内容</a>
+      <a href="#">会社情報</a>
+      <a href="#">お問い合わせ</a>
+    </nav>
+    <button type="button" class="burger" aria-label="メニューを開く"><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- ===== ホーム ===== -->
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="pill">DESIGN OFFICE</span>
+      <h1 class="display"><span>かわいいを、</span><span>ていねいにデザインする。</span></h1>
+      <p>有限会社パルパレットは、1998年から出版社の雑誌やコミックスを中心に紙面のデザインを手がけてきたデザイン事務所です。かわいいデザイン、柔らかいデザイン全般、お任せください。</p>
+    </div>
+    <img src="../public/palpallette_logo.png" alt="Palpallette DESIGN">
+  </div>
+</section>
+
+<div class="container layout">
+  <div class="cols">
+    <div class="main">
+      <section>
+        <div class="section-head">
+          <h2 class="display">最近の実績</h2>
+          <a href="#" class="link">すべて見る →</a>
+        </div>
+        <ul class="feed">
+          <li>
+            <span class="thumb"><i class="c1"></i></span>
+            <div>
+              <span class="chip">雑誌</span>
+              <h3 class="display">BE・LOVE 2025年4月号 表紙</h3>
+              <p class="meta">2025年3月1日 ／ 講談社 BE・LOVE</p>
+              <p class="excerpt">春らしい淡いピンクを基調に、作品の世界観に合わせてロゴとタイトルまわりを組みました。</p>
+            </div>
+          </li>
+          <li>
+            <span class="thumb"><i class="c2"></i></span>
+            <div>
+              <span class="chip">コミックス</span>
+              <h3 class="display">コミックス第12巻 カバーデザイン</h3>
+              <p class="meta">2025年2月13日 ／ 講談社</p>
+              <p class="excerpt">シリーズのフォーマットを保ちながら、巻ごとのテーマカラーで表情を変えています。</p>
+            </div>
+          </li>
+          <li>
+            <span class="thumb"><i class="c3"></i></span>
+            <div>
+              <span class="chip">ポスター</span>
+              <h3 class="display">原画展 告知ポスター</h3>
+              <p class="meta">2024年11月20日</p>
+              <p class="excerpt">会場の雰囲気が伝わるよう、余白を広くとって柔らかい印象にまとめました。</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="sidebar" aria-label="サイドバー">
+      <section class="side-section">
+        <h2>カテゴリー</h2>
+        <ul>
+          <li><a href="#">雑誌</a></li>
+          <li><a href="#">コミックス</a></li>
+          <li><a href="#">ポスター</a></li>
+          <li><a href="#">ロゴ</a></li>
+        </ul>
+      </section>
+      <section class="side-section">
+        <h2>検索</h2>
+        <form class="search" role="search" onsubmit="return false">
+          <label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">実績を検索</label>
+          <input id="q" type="search" placeholder="キーワード">
+          <button type="submit">検索</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+
+  <div class="band cta">
+    <h2 class="display">デザインのご相談、お待ちしています。</h2>
+    <a href="#" class="btn-white">お問い合わせはこちら</a>
+  </div>
+</div>
+
+<!-- ===== 下層ページの例 ===== -->
+<div class="demo-divider"><div class="container">ここから下は下層ページの例（会社情報・実績一覧）</div></div>
+
+<div class="band pageband">
+  <div class="container">
+    <span class="pill">COMPANY</span>
+    <h1 class="display">会社情報</h1>
+  </div>
+</div>
+
+<div class="container layout">
+  <div class="cols">
+    <div class="main">
+      <p class="lead">1998年の設立以来、出版社の雑誌やコミックスを中心に、紙面のデザインを手がけてきました。かわいいデザイン、柔らかいデザインを得意としています。</p>
+
+      <section class="bandcard">
+        <div class="head band"><h2 class="display">会社概要</h2></div>
+        <dl>
+          <div class="r"><dt>会社名</dt><dd>有限会社パルパレット</dd></div>
+          <div class="r"><dt>設立</dt><dd>1998年</dd></div>
+          <div class="r"><dt>代表</dt><dd>白井秀子</dd></div>
+        </dl>
+      </section>
+
+      <div class="section-head" style="margin-top:56px">
+        <h2 class="display">実績一覧の例</h2>
+      </div>
+      <div class="filters" aria-hidden="true">
+        <span class="on">すべて</span><span>雑誌</span><span>コミックス</span><span>ポスター</span>
+      </div>
+      <ul class="grid">
+        <li><div class="card-img"><i class="c4"></i></div><span class="chip">雑誌</span><h3>なかよし 2025年6月号 付録</h3><p class="meta">講談社 なかよし / 2025年</p></li>
+        <li><div class="card-img"><i class="c5"></i></div><span class="chip">ロゴ</span><h3>作品タイトルロゴ</h3><p class="meta">講談社 / 2024年</p></li>
+        <li><div class="card-img"><i class="c6"></i></div><span class="chip">ポスター</span><h3>イベント告知ポスター</h3><p class="meta">2024年</p></li>
+      </ul>
+    </div>
+
+    <aside class="sidebar" aria-label="サイドバー（下層ページ）">
+      <section class="side-section">
+        <h2>最近の実績</h2>
+        <ul>
+          <li><a href="#">BE・LOVE 2025年4月号 表紙</a></li>
+          <li><a href="#">コミックス第12巻 カバーデザイン</a></li>
+          <li><a href="#">原画展 告知ポスター</a></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<footer class="site">
+  <div class="container">
+    <div>
+      <img src="../public/palpalletteNameOnlylogo_transparent.png" alt="Palpallette">
+      <p>雑誌・コミックス・書籍からロゴまで。<br>かわいいデザイン、柔らかいデザインをお任せください。</p>
+    </div>
+    <nav aria-label="フッターメニュー">
+      <a href="#">ホーム</a><a href="#">実績</a><a href="#">事業内容</a><a href="#">会社情報</a><a href="#">お問い合わせ</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // コントラスト比は WCAG 2.x の計算式で実測した値（本文の基準 AA は 4.5 以上、UI 部品は 3 以上）
+  const BG = {
+    before: {
+      text: '変更前（今のサイト）。帯は #CB3B92 に白い文字、背景は #FFECFF。比較用です。',
+      rows: [['帯の白い文字', '4.59', true], ['背景の上の灰色の文字', '6.19', true], ['背景の上のピンクのリンク', '5.01', true]],
+    },
+    15: {
+      text: 'メインの帯を #FF71BC にし、背景は #FF71BC を白と15%で混ぜた淡色（#FFEAF5）。#FF71BC の上では白い文字が読めないため、帯の文字は黒にしています。',
+      rows: [['帯の黒い文字', '7.17', true], ['（参考）帯の文字を白のままにした場合', '2.52', false], ['背景の上の灰色の文字', '6.07', true], ['背景の上のピンクのリンク', '4.92', true], ['帯と背景の境目', '2.20', null]],
+    },
+    20: {
+      text: 'メインの帯を #FF71BC にし、背景は #FF71BC を白と20%で混ぜた淡色（#FFE3F2）。15%より色味がはっきり出ます。帯の文字は黒にしています。これより濃くするとピンクのリンクが基準を下回ります。',
+      rows: [['帯の黒い文字', '7.17', true], ['（参考）帯の文字を白のままにした場合', '2.52', false], ['背景の上の灰色の文字', '5.80', true], ['背景の上のピンクのリンク', '4.70', true], ['帯と背景の境目', '2.10', null]],
+    },
+  };
+  const root = document.documentElement;
+  const notes = document.getElementById('notes');
+  const bandsAll = document.getElementById('bands-all');
+  function render() {
+    const bg = root.dataset.bg;
+    document.querySelectorAll('[data-bg]').forEach((b) => {
+      if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset.bg === bg));
+    });
+    bandsAll.disabled = bg === 'before';
+    const n = BG[bg];
+    const extra = bg !== 'before' && bandsAll.checked
+      ? '<p>各ページの帯（会社情報など）とお問い合わせ帯も #FF71BC に黒い文字（7.17）にしています。</p>'
+      : bg !== 'before'
+        ? '<p>各ページの帯とお問い合わせ帯は今の #CB3B92（白い文字 4.59）のままです。</p>'
+        : '';
+    const rows = n.rows.map(([k, v, ok]) => {
+      const mark = ok === null ? '（装飾）' : ok ? '<span class="ok">✓ 基準を満たす</span>' : '<span class="ng">✗ 基準を下回る</span>';
+      return `<tr><td>${k}</td><td>${v}</td><td>${mark}</td></tr>`;
+    }).join('');
+    notes.innerHTML = `<p>${n.text}</p>${extra}<table><tbody>${rows}</tbody></table>`;
+  }
+  document.querySelectorAll('button[data-bg]').forEach((b) => b.addEventListener('click', () => {
+    root.dataset.bg = b.dataset.bg;
+    render();
+  }));
+  bandsAll.addEventListener('change', () => {
+    root.dataset.bands = bandsAll.checked ? 'all' : 'hero';
+    render();
+  });
+  render();
+</script>
+</body>
+</html>

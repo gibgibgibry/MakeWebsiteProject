@@ -47,21 +47,27 @@ node scripts/compose-logo.mjs   # regenerate the logo and icons from the source 
 - Tailwind CSS v4: no `tailwind.config`; design tokens are declared in
   `PalpalettHomePage/src/app/globals.css` via `@theme inline`.
 - **The brand pink is split by role and the roles are not interchangeable.** The page background
-  is `paper-tint` `#ffecff`, not white, which lowers every text contrast — ratios below are
-  "on white / on paper-tint". Measured values are recorded in `globals.css`; re-measure if you
-  change any value.
-  - `brand` `#ff80ff` (2.15 / —) — decorative fills only. **Never text, never icons.**
-  - `brand-ui` `#e0439f` (3.84 / 3.42) — focus rings, borders, type ≥24px
-  - `brand-fill` `#cb3b92` (4.59 / 4.08) — **fills only**: bands, buttons, heading underlines.
-    White text on it is 4.59:1. Never use it for small text on the page background (fails AA).
-  - `brand-ink` `#c2187f` (5.63 / 5.01) — body-size text, links, small badges with white text
-  - also `line` `#ece3e9` is decorative-only (1.26:1); use `line-strong` `#8a7a86` (4.03 / 3.59)
+  is `paper-tint` `#ffe3f2` (the band colour `brand-pop` mixed 20% with white, a client request of
+  2026-12), not white, which lowers every text contrast — ratios below are "on white / on
+  paper-tint". Measured values are recorded in `globals.css`; re-measure if you change any value.
+  - `brand` `#ff80ff` (2.15 / 1.79) — decorative fills only. **Never text, never icons.**
+  - `brand-ui` `#e0439f` (3.84 / 3.20) — focus rings, borders, type ≥24px
+  - `brand-pop` `#ff71bc` (2.52 / 2.10) — **the band colour, client-specified**: the home hero,
+    `PageBand`, `CtaBand` and the company page's card headings. It is light, so **text on a band
+    is `text-ink` (7.17:1), never white (2.52:1, fails)**. Focus rings inside a band switch to
+    ink (see `globals.css`). Badges on a band stay `bg-brand-ink` + `text-paper` (5.63:1).
+  - `brand-fill` `#cb3b92` (4.59 / 3.83) — **fills only**: buttons (search, active filter) and
+    heading underlines — not bands. White text on it is 4.59:1. Never use it for small text on
+    the page background (fails AA).
+  - `brand-ink` `#c2187f` (5.63 / 4.70) — body-size text, links, small badges with white text
+  - also `line` `#ece3e9` is decorative-only (1.26:1); use `line-strong` `#8a7a86` (4.03 / 3.36)
     for a border that is the sole indicator of a control.
-  - On a `brand-fill` band, focus rings switch to white (see `globals.css`), and translucent
-    white (`text-white/85`, `bg-white/15`) is too low-contrast — use solid `text-paper`, and
-    `bg-brand-ink` for a badge.
+  - Translucent white (`text-white/85`, `bg-white/15`) is too low-contrast on any pink — use
+    solid colours.
   - `brand-wash` chips disappear on `paper-tint`; a chip that sits on the page background uses
     `bg-paper`.
+  - `src/app/opengraph-image.tsx` hard-codes the page background colour; keep it in step with
+    `paper-tint`.
 - Layout: every page is `PageBand` (pink heading band) + `SidebarLayout` (content + `Sidebar`
   with recent works / categories / search). `Sidebar` is an async server component that reads
   microCMS, so **every page — including the otherwise static Business/Company/Contact — fetches
@@ -80,14 +86,15 @@ node scripts/compose-logo.mjs   # regenerate the logo and icons from the source 
   browser automation against it (this caused Playwright `page.goto` to hang consistently;
   disabling preload fixed it). Browsers already fetch only the chunks a page actually needs via
   `unicode-range`, so `preload: false` is correct here, not just a workaround.
-- **There is no contact form.** It was deliberately removed — `/contact` publishes phone, address
-  and (once decided) an email address as static text. Do not reintroduce a form, a Server Action,
-  or an email provider without being asked. The project currently has no `"use server"` file.
-- The public email address is still undecided; `src/app/contact/page.tsx` holds `EMAIL = null`
-  behind a `TODO`, and the email block renders only once it is set.
+- **There is no contact form.** It was deliberately removed — `/contact` publishes phone, email
+  address and address as static text. Do not reintroduce a form, a Server Action, or an email
+  provider without being asked. The project currently has no `"use server"` file.
+- **The company no longer uses fax** (client, 2026-12). Don't show "FAX" anywhere — the contact
+  page, the company page and the JSON-LD in `layout.tsx` list the number as telephone only; the
+  e2e contact test checks that "FAX" does not appear.
 - Real company data (use these, not placeholders): 有限会社パルパレット / 設立 1998年 /
-  代表 白井秀子 / 〒178-0063 東京都練馬区東大泉7-32-6 / Tel Fax 03-4296-4965 /
-  西武池袋線 大泉学園駅 徒歩11分.
+  代表 白井秀子 / 〒178-0063 東京都練馬区東大泉7-32-6 / Tel 03-4296-4965 /
+  Mail palpallette@palpallette.com / 西武池袋線 大泉学園駅 徒歩11分.
 - `PalpalettHomePage/next.config.ts` pins `turbopack.root` explicitly (via `__dirname`) because a
   stray lockfile in the parent user directory otherwise causes Next to misdetect the workspace
   root. **Do not remove it when editing `images`.**

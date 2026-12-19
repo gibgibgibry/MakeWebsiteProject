@@ -15,7 +15,8 @@ export default async function Home() {
 
   return (
     <>
-      <section className="bg-brand-fill">
+      {/* 帯の地（brand-pop）は明るいので、文字は白ではなく ink（7.17:1） */}
+      <section className="bg-brand-pop">
         <div className="mx-auto max-w-6xl px-6 py-12 md:px-10 md:py-16">
           <div className="grid gap-8 md:grid-cols-[1fr_28rem] md:items-center">
             <div>
@@ -23,11 +24,11 @@ export default async function Home() {
                 DESIGN OFFICE
               </span>
               {/* 「デ／ザイン」のような語の途中で折り返さないよう、句読点の位置でだけ改行させる */}
-              <h1 className="mt-4 font-display text-2xl leading-snug text-paper md:text-4xl">
+              <h1 className="mt-4 font-display text-2xl leading-snug text-ink md:text-4xl">
                 <span className="inline-block">かわいいを、</span>
                 <span className="inline-block">ていねいにデザインする。</span>
               </h1>
-              <p className="mt-4 max-w-xl text-sm leading-loose text-paper">
+              <p className="mt-4 max-w-xl text-sm leading-loose text-ink">
                 有限会社パルパレットは、1998年から出版社の雑誌やコミックスを中心に紙面のデザインを手がけてきたデザイン事務所です。かわいいデザイン、柔らかいデザイン全般、お任せください。
               </p>
             </div>
